@@ -110,7 +110,7 @@
   .nav-name{font-family:var(--head); font-weight:600; font-size:17px; color:var(--text);}
   .nav-name a{color:inherit;}
   .nav-name a:hover{text-decoration:none;}
-  .navlinks{display:flex; gap:26px; list-style:none;}
+  .navlinks{display:flex; gap:22px; list-style:none;}
   .navlinks a{
     color:var(--text-soft); font-size:14px; font-weight:500;
   }
@@ -119,7 +119,7 @@
     display:none; background:none; border:1px solid var(--border); border-radius:6px;
     width:38px; height:38px; cursor:pointer; color:var(--text);
   }
-  @media (max-width:760px){
+  @media (max-width:900px){
     .navlinks{
       display:none; position:absolute; top:100%; left:0; right:0;
       background:var(--surface); border-bottom:1px solid var(--border);
@@ -176,6 +176,50 @@
   .card p:last-child{margin-bottom:0;}
   .card p.soft{color:var(--text-soft);}
 
+  /* About */
+  .about-grid{
+    display:grid; grid-template-columns:180px 1fr; gap:32px; align-items:center;
+  }
+  @media (max-width:640px){
+    .about-grid{grid-template-columns:1fr; gap:20px; justify-items:start;}
+  }
+  .avatar{
+    position:relative; width:180px; height:180px; border-radius:50%;
+    overflow:hidden; background:var(--accent-soft); border:1px solid var(--border);
+  }
+  .avatar svg, .avatar img{position:absolute; inset:0; width:100%; height:100%;}
+  .avatar svg{color:var(--accent-text); opacity:0.5;}
+  .avatar img{object-fit:cover;}
+  .about-text p{font-size:16px; line-height:1.7; max-width:58ch;}
+
+  /* Hall of Fame */
+  .hof-grid{
+    display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:14px;
+  }
+  .hof-card{
+    background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+    padding:22px 14px; text-align:center;
+    transition:border-color 0.3s ease;
+  }
+  .hof-card:hover{border-color:var(--accent);}
+  .hof-logo{
+    position:relative; width:64px; height:64px; margin:0 auto 14px auto; border-radius:12px;
+    background:var(--accent-soft); color:var(--accent-text); overflow:hidden;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .hof-logo svg{
+    width:28px; height:28px; fill:none; stroke:currentColor;
+    stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round;
+  }
+  .hof-logo img{
+    position:absolute; inset:0; width:100%; height:100%;
+    object-fit:contain; padding:8px; background:#fff;
+  }
+  .hof-name{
+    font-family:var(--head); font-weight:600; font-size:15px; color:var(--text); margin-bottom:4px;
+  }
+  .hof-tag{font-size:12.5px; color:var(--text-faint);}
+
   /* Stats */
   .stats-row{display:flex; gap:36px; margin:6px 0 4px 0; flex-wrap:wrap;}
   .stat{min-width:90px;}
@@ -185,20 +229,6 @@
   .stat-label{
     font-family:var(--mono); font-size:11.5px; color:var(--text-faint);
     text-transform:uppercase; letter-spacing:0.04em; margin-top:8px;
-  }
-
-  .tag-row{display:flex; flex-wrap:wrap; gap:8px; margin-top:14px;}
-  .tag{
-    font-family:var(--mono); font-size:12px; color:var(--accent-text);
-    background:var(--accent-soft); padding:5px 12px; border-radius:20px;
-  }
-
-  ul.plain{list-style:none;}
-  ul.plain li{
-    padding-left:20px; position:relative; margin-bottom:10px; color:var(--text); font-size:15px;
-  }
-  ul.plain li::before{
-    content:"→"; position:absolute; left:0; color:var(--accent); font-size:14px;
   }
 
   /* Empty state */
@@ -250,6 +280,14 @@
 </head>
 <body>
 
+<!-- Icon used by the Hall of Fame cards -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="icon-award" viewBox="0 0 24 24">
+    <circle cx="12" cy="8" r="6"/>
+    <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/>
+  </symbol>
+</svg>
+
 <header class="topnav">
   <div class="nav-inner">
     <div class="nav-name"><a href="#top">Usesh Thapa Magar</a></div>
@@ -257,6 +295,7 @@
       <li><a href="#about">About</a></li>
       <li><a href="#writeups">Writeups</a></li>
       <li><a href="#bounty">Bug Bounty</a></li>
+      <li><a href="#halloffame">Hall of Fame</a></li>
       <li><a href="#certs">Certifications</a></li>
       <li><a href="#blog">Blog</a></li>
       <li><a href="#tools">Tools</a></li>
@@ -279,7 +318,7 @@
     <section class="hero" style="border-top:none;" id="top">
       <span class="eyebrow">Application Security</span>
       <h1 class="hero-title">UseshThapaMagar</h1>
-      <p class="hero-lede">I'm a security researcher focused on identifying vulnerabilities in web applications and responsibly disclosing or reporting them.</p>
+      <p class="hero-lede">I study web application security with a deliberate focus on IDOR and business logic vulnerabilities — currently building independent execution skills through bug bounty hunting and hands-on machines.</p>
       <div class="hero-actions">
         <a class="btn primary" href="#writeups">View writeups</a>
         <a class="btn" href="#contact">Get in touch</a>
@@ -290,22 +329,33 @@
     <section id="about">
       <div class="section-head">
         <span class="section-label">About</span>
+        <h2 class="section-title">About Me</h2>
       </div>
       <div class="card">
-        <p>I'm a security researcher focused on identifying vulnerabilities in web applications and responsibly disclosing or reporting them.</p>
+        <div class="about-grid">
+          <div class="avatar">
+            <svg viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><circle cx="50" cy="38" r="17"/><path d="M16 94c0-19 15-32 34-32s34 13 34 32z"/></svg>
+            <!-- To add your photo: save it as profile.jpg (all lowercase) next to index.html. It replaces the placeholder automatically. -->
+            <img src="profile.jpg" alt="Usesh Thapa Magar" onerror="this.remove()">
+          </div>
+          <div class="about-text">
+            <p>I'm Usesh Thapa Magar, a Security Researcher from Nepal. I have spent more than 2 years learning cybersecurity, with a focus on web application security.</p>
+            <p>I spend my time on bug bounty hunting and hands-on practice machines to sharpen my skills, and I report what I find responsibly. I have been recognized with 5 Hall of Fame acknowledgements.</p>
+          </div>
+        </div>
       </div>
     </section>
 
     <!-- WRITEUPS -->
     <section id="writeups">
       <div class="section-head">
-        <span class="section-label">Writeups</span>
+        <h2 class="section-title">Writeups</h2>
+        <p class="section-desc">Real methodology and real mistakes — added the moment a box is finished independently, start to finish.</p>
       </div>
 
       <div class="card">
         <div class="empty-state">
-          <div class="head">No writeups published yet</div>
-
+          <div class="head">Coming soon</div>
         </div>
       </div>
 
@@ -331,9 +381,64 @@
       <div class="card">
         <div class="stats-row">
           <div class="stat">
-            <div class="stat-num">4</div>
+            <div class="stat-num">3</div>
             <div class="stat-label">Valid findings</div>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HALL OF FAME -->
+    <section id="halloffame">
+      <div class="section-head">
+        <span class="section-label">Recognition</span>
+        <h2 class="section-title">Hall of Fame</h2>
+      </div>
+      <!--
+        To fill in a card: replace "Company name" with the real company.
+        To show the company logo: save it as images/hof-1.png (then hof-2.png ... hof-5.png)
+        in your repo. File names must be lowercase. Until a logo exists, the medal icon shows.
+      -->
+      <div class="hof-grid">
+        <div class="hof-card">
+          <div class="hof-logo">
+            <svg aria-hidden="true"><use href="#icon-award"/></svg>
+            <img src="images/hof-1.png" alt="Company logo" onerror="this.remove()">
+          </div>
+          <div class="hof-name">Company name</div>
+          <div class="hof-tag">Hall of Fame</div>
+        </div>
+        <div class="hof-card">
+          <div class="hof-logo">
+            <svg aria-hidden="true"><use href="#icon-award"/></svg>
+            <img src="images/hof-2.png" alt="Company logo" onerror="this.remove()">
+          </div>
+          <div class="hof-name">Company name</div>
+          <div class="hof-tag">Hall of Fame</div>
+        </div>
+        <div class="hof-card">
+          <div class="hof-logo">
+            <svg aria-hidden="true"><use href="#icon-award"/></svg>
+            <img src="images/hof-3.png" alt="Company logo" onerror="this.remove()">
+          </div>
+          <div class="hof-name">Company name</div>
+          <div class="hof-tag">Hall of Fame</div>
+        </div>
+        <div class="hof-card">
+          <div class="hof-logo">
+            <svg aria-hidden="true"><use href="#icon-award"/></svg>
+            <img src="images/hof-4.png" alt="Company logo" onerror="this.remove()">
+          </div>
+          <div class="hof-name">Company name</div>
+          <div class="hof-tag">Hall of Fame</div>
+        </div>
+        <div class="hof-card">
+          <div class="hof-logo">
+            <svg aria-hidden="true"><use href="#icon-award"/></svg>
+            <img src="images/hof-5.png" alt="Company logo" onerror="this.remove()">
+          </div>
+          <div class="hof-name">Company name</div>
+          <div class="hof-tag">Hall of Fame</div>
         </div>
       </div>
     </section>
@@ -346,7 +451,7 @@
       </div>
       <div class="card">
         <div class="empty-state">
-          <div class="head">No badges added yet</div>
+          <div class="head">Coming soon</div>
         </div>
       </div>
     </section>
@@ -360,7 +465,7 @@
       </div>
       <div class="card">
         <div class="empty-state">
-          <div class="head">No posts yet</div>
+          <div class="head">Coming soon</div>
         </div>
       </div>
     </section>
@@ -373,7 +478,7 @@
       </div>
       <div class="card">
         <div class="empty-state">
-          <div class="head">Nothing published yet</div>
+          <div class="head">Coming soon</div>
         </div>
       </div>
     </section>
@@ -387,11 +492,11 @@
       <div class="contact-grid">
         <div class="contact-card">
           <div class="label">LinkedIn</div>
-          <a href="https://www.linkedin.com/in/usesh-thapa-magar-827710305/" target="_blank" rel="noopener">usesh-thapa-magar</a>
+          <a href="https://linkedin.com/in/YOUR-USERNAME" target="_blank" rel="noopener">linkedin.com/in/YOUR-USERNAME</a>
         </div>
         <div class="contact-card">
           <div class="label">Email</div>
-          <a href="mailto:YOUR-EMAIL@example.com">useshthapamagar@gmail.com</a>
+          <a href="mailto:YOUR-EMAIL@example.com">YOUR-EMAIL@example.com</a>
         </div>
       </div>
     </section>
@@ -421,7 +526,7 @@
     root.setAttribute('data-theme', isDark ? 'light' : 'dark');
   }
 
-  themeBtn.addEventListener('click', (e) => {
+  themeBtn.addEventListener('click', () => {
     const rect = themeBtn.getBoundingClientRect();
     const x = ((rect.left + rect.width / 2) / window.innerWidth) * 100;
     const y = ((rect.top + rect.height / 2) / window.innerHeight) * 100;
