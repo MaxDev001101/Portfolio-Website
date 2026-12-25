@@ -5,6 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Usesh Thapa Magar — Security Researcher</title>
 <meta name="description" content="UseshThapaMagar — application security learner and bug bounty hunter, focused on IDOR and business logic vulnerabilities.">
+<script>
+  /* Apply the saved or system theme before the page paints, so there is no flash */
+  (function(){
+    try {
+      var t = localStorage.getItem('theme');
+      if (!t && window.matchMedia('(prefers-color-scheme: dark)').matches) t = 'dark';
+      if (t) document.documentElement.setAttribute('data-theme', t);
+    } catch (e) {}
+  })();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Public+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
@@ -20,8 +30,9 @@
     --accent-soft:#e8eef1;
     --accent-dark:#1e4457;
     --accent-text:#1e4457;
-    --status:#8a6d1f;
-    --status-bg:#f4efdf;
+    --map-dot:rgba(24,26,28,0.22);
+    --map-arc:#2c5f7c;
+    --map-hit:#d6453d;
     --sans:'Public Sans', system-ui, sans-serif;
     --head:'Space Grotesk', system-ui, sans-serif;
     --mono:'IBM Plex Mono', ui-monospace, monospace;
@@ -39,61 +50,54 @@
     --accent-soft:#1e2e37;
     --accent-dark:#14374a;
     --accent-text:#9cc7e0;
-    --status:#d9b65c;
-    --status-bg:#2a2416;
+    --map-dot:rgba(233,232,228,0.2);
+    --map-arc:#6fa8c9;
+    --map-hit:#ff6b5e;
     --nav-bg:rgba(18,20,23,0.85);
   }
   *{box-sizing:border-box; margin:0; padding:0;}
-  html{scroll-behavior:smooth;}
+  html{scroll-behavior:smooth; scroll-padding-top:76px;}
+  [hidden]{display:none !important;}
   body{
     background:var(--bg); color:var(--text);
     font-family:var(--sans); font-size:16px; line-height:1.65;
     -webkit-font-smoothing:antialiased;
     transition:background 0.4s ease, color 0.4s ease;
   }
-  @media (prefers-reduced-motion: reduce){
-    body{transition:none;}
-  }
-
-  /* ---------- Theme toggle ---------- */
-  .theme-toggle{
-    display:flex; align-items:center; justify-content:center;
-    width:38px; height:38px; border-radius:50%;
-    border:1px solid var(--border); background:var(--surface);
-    color:var(--text); cursor:pointer; flex-shrink:0;
-    transition:border-color 0.3s ease, background 0.3s ease, transform 0.3s ease;
-  }
-  .theme-toggle:hover{border-color:var(--accent); transform:rotate(12deg);}
-  .theme-toggle svg{width:18px; height:18px;}
-  .theme-toggle .icon-moon{display:none;}
-  html[data-theme="dark"] .theme-toggle .icon-sun{display:none;}
-  html[data-theme="dark"] .theme-toggle .icon-moon{display:block;}
-
-  /* ---------- View Transitions: day/night wipe ---------- */
-  ::view-transition-old(root),
-  ::view-transition-new(root){
-    animation:none;
-    mix-blend-mode:normal;
-  }
-  ::view-transition-old(root){ z-index:1; }
-  ::view-transition-new(root){ z-index:2; }
-  @keyframes theme-reveal{
-    from{ clip-path:circle(0% at var(--reveal-x,50%) var(--reveal-y,50%)); }
-    to{ clip-path:circle(150% at var(--reveal-x,50%) var(--reveal-y,50%)); }
-  }
-  html.animate-theme::view-transition-new(root){
-    animation:theme-reveal 0.65s ease forwards;
-  }
-  @media (prefers-reduced-motion: reduce){
-    html.animate-theme::view-transition-new(root){ animation:none; }
-  }
   a{color:var(--accent); text-decoration:none;}
   a:hover{text-decoration:underline;}
   a:focus-visible, button:focus-visible{outline:2px solid var(--accent); outline-offset:3px;}
   img{max-width:100%;}
+  .sr-only{
+    position:absolute; width:1px; height:1px; overflow:hidden;
+    clip:rect(0 0 0 0); white-space:nowrap;
+  }
+  @media (prefers-reduced-motion: reduce){
+    body{transition:none;}
+    html{scroll-behavior:auto;}
+  }
 
   .wrap{max-width:960px; margin:0 auto; padding:0 24px;}
   @media (max-width:600px){ .wrap{padding:0 18px;} }
+
+  /* ---------- Animations between views and themes ---------- */
+  ::view-transition-old(root),
+  ::view-transition-new(root){ animation:none; mix-blend-mode:normal; }
+  html.vt-theme::view-transition-old(root){ z-index:1; }
+  html.vt-theme::view-transition-new(root){ z-index:2; animation:theme-reveal 0.65s ease forwards; }
+  html.vt-forward::view-transition-old(root){ animation:vt-out-left 0.45s cubic-bezier(.4,0,.2,1) both; }
+  html.vt-forward::view-transition-new(root){ animation:vt-in-right 0.45s cubic-bezier(.4,0,.2,1) both; }
+  html.vt-back::view-transition-old(root){ animation:vt-out-right 0.45s cubic-bezier(.4,0,.2,1) both; }
+  html.vt-back::view-transition-new(root){ animation:vt-in-left 0.45s cubic-bezier(.4,0,.2,1) both; }
+  html.vt-forward .topnav, html.vt-back .topnav{ view-transition-name:site-header; }
+  @keyframes theme-reveal{
+    from{ clip-path:circle(0% at var(--reveal-x,50%) var(--reveal-y,50%)); }
+    to{ clip-path:circle(150% at var(--reveal-x,50%) var(--reveal-y,50%)); }
+  }
+  @keyframes vt-out-left{ to{ opacity:0; transform:translateX(-7%); } }
+  @keyframes vt-in-right{ from{ opacity:0; transform:translateX(9%); } }
+  @keyframes vt-out-right{ to{ opacity:0; transform:translateX(7%); } }
+  @keyframes vt-in-left{ from{ opacity:0; transform:translateX(-9%); } }
 
   /* ---------- Nav ---------- */
   header.topnav{
@@ -111,10 +115,20 @@
   .nav-name a{color:inherit;}
   .nav-name a:hover{text-decoration:none;}
   .navlinks{display:flex; gap:22px; list-style:none;}
-  .navlinks a{
-    color:var(--text-soft); font-size:14px; font-weight:500;
-  }
+  .navlinks a{color:var(--text-soft); font-size:14px; font-weight:500;}
   .navlinks a:hover{color:var(--accent); text-decoration:none;}
+  .theme-toggle{
+    display:flex; align-items:center; justify-content:center;
+    width:38px; height:38px; border-radius:50%;
+    border:1px solid var(--border); background:var(--surface);
+    color:var(--text); cursor:pointer; flex-shrink:0;
+    transition:border-color 0.3s ease, background 0.3s ease, transform 0.3s ease;
+  }
+  .theme-toggle:hover{border-color:var(--accent); transform:rotate(12deg);}
+  .theme-toggle svg{width:18px; height:18px;}
+  .theme-toggle .icon-moon{display:none;}
+  html[data-theme="dark"] .theme-toggle .icon-sun{display:none;}
+  html[data-theme="dark"] .theme-toggle .icon-moon{display:block;}
   .nav-toggle{
     display:none; background:none; border:1px solid var(--border); border-radius:6px;
     width:38px; height:38px; cursor:pointer; color:var(--text);
@@ -130,42 +144,31 @@
     .nav-toggle{display:block;}
   }
 
-  /* ---------- Hero ---------- */
-  .hero{padding:76px 0 60px 0;}
-  .eyebrow{
-    font-family:var(--mono); font-size:12px; letter-spacing:0.06em; text-transform:uppercase;
-    color:var(--accent); margin-bottom:16px; display:inline-block;
-    background:var(--accent-soft); padding:5px 12px; border-radius:20px;
+  /* ---------- Hero: simulated attack map ---------- */
+  .hero{padding:32px 0 40px; border-top:none;}
+  .hero-map canvas{display:block; width:100%;}
+  .map-caption{
+    margin-top:10px; font-family:var(--mono); font-size:11px; color:var(--text-faint);
   }
-  h1.hero-title{
-    font-family:var(--head); font-weight:700;
-    font-size:clamp(32px, 5vw, 46px); line-height:1.15;
-    color:var(--text); margin-bottom:16px; max-width:14ch;
-  }
-  .hero-lede{
-    font-size:18px; color:var(--text-soft); max-width:56ch; margin-bottom:18px;
-  }
-  .hero-actions{display:flex; gap:12px; flex-wrap:wrap;}
-  .btn{
-    font-family:var(--sans); font-weight:600; font-size:14.5px;
-    padding:12px 22px; border-radius:8px; border:1px solid var(--border);
-    color:var(--text); background:var(--surface); display:inline-block;
-  }
-  .btn:hover{border-color:var(--accent); color:var(--accent); text-decoration:none;}
-  .btn.primary{background:var(--accent); color:#fff; border-color:var(--accent);}
-  .btn.primary:hover{background:var(--accent-dark); color:#fff;}
 
   /* ---------- Sections ---------- */
   section{padding:56px 0; border-top:1px solid var(--border);}
   .section-head{margin-bottom:30px;}
+  .section-head.with-link{
+    display:flex; justify-content:space-between; align-items:flex-end; gap:16px; flex-wrap:wrap;
+  }
   .section-label{
     font-family:var(--mono); font-size:12px; letter-spacing:0.08em; text-transform:uppercase;
     color:var(--text-faint); margin-bottom:8px; display:block;
   }
-  h2.section-title{
-    font-family:var(--head); font-weight:600; font-size:26px; color:var(--text);
-  }
+  h2.section-title{font-family:var(--head); font-weight:600; font-size:26px; color:var(--text);}
   .section-desc{color:var(--text-soft); font-size:15px; margin-top:8px; max-width:60ch;}
+  .link-more{
+    font-family:var(--mono); font-size:13px; color:var(--accent); padding-bottom:3px;
+  }
+  .link-more:hover{text-decoration:none;}
+  .link-more span{display:inline-block; transition:transform 0.25s ease;}
+  .link-more:hover span{transform:translateX(4px);}
 
   .card{
     background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
@@ -177,9 +180,7 @@
   .card p.soft{color:var(--text-soft);}
 
   /* About */
-  .about-grid{
-    display:grid; grid-template-columns:180px 1fr; gap:32px; align-items:center;
-  }
+  .about-grid{display:grid; grid-template-columns:180px 1fr; gap:32px; align-items:center;}
   @media (max-width:640px){
     .about-grid{grid-template-columns:1fr; gap:20px; justify-items:start;}
   }
@@ -192,16 +193,7 @@
   .avatar img{object-fit:cover;}
   .about-text p{font-size:16px; line-height:1.7; max-width:58ch;}
 
-  /* Hall of Fame */
-  .hof-grid{
-    display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:14px;
-  }
-  .hof-card{
-    background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
-    padding:22px 14px; text-align:center;
-    transition:border-color 0.3s ease;
-  }
-  .hof-card:hover{border-color:var(--accent);}
+  /* Hall of Fame (shared by the home preview and the full page) */
   .hof-logo{
     position:relative; width:64px; height:64px; margin:0 auto 14px auto; border-radius:12px;
     background:var(--accent-soft); color:var(--accent-text); overflow:hidden;
@@ -213,19 +205,69 @@
   }
   .hof-logo img{
     position:absolute; inset:0; width:100%; height:100%;
-    object-fit:contain; padding:8px; background:#fff;
+    object-fit:cover; background:#fff;
   }
   .hof-name{
     font-family:var(--head); font-weight:600; font-size:15px; color:var(--text); margin-bottom:4px;
   }
   .hof-tag{font-size:12.5px; color:var(--text-faint);}
 
+  .hof-grid{
+    display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:14px;
+  }
+  a.hof-card{
+    display:block; color:inherit; text-decoration:none;
+    background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+    padding:22px 14px; text-align:center;
+    transition:border-color 0.3s ease;
+  }
+  a.hof-card:hover{border-color:var(--accent); text-decoration:none;}
+
+  /* Hall of Fame full page */
+  .hof-page{padding:36px 0 72px;}
+  .back-link{
+    display:inline-flex; align-items:center; gap:8px; margin-bottom:28px;
+    font-family:var(--mono); font-size:12.5px; color:var(--text-soft);
+  }
+  .back-link:hover{color:var(--accent); text-decoration:none;}
+  .back-link span{display:inline-block; transition:transform 0.25s ease;}
+  .back-link:hover span{transform:translateX(-4px);}
+  .hof-page h1{
+    font-family:var(--head); font-weight:700; font-size:clamp(30px, 5vw, 42px);
+    line-height:1.15; margin-bottom:10px; outline:none;
+  }
+  .hof-page .lede{color:var(--text-soft); font-size:16px; max-width:52ch; margin-bottom:36px;}
+  .hof-wall{display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:16px;}
+  .wall-card{
+    background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+    padding:30px 22px 26px; text-align:center;
+    display:flex; flex-direction:column; align-items:center;
+  }
+  .wall-card .hof-logo{width:84px; height:84px; border-radius:16px; margin-bottom:18px;}
+  .wall-card .hof-logo svg{width:36px; height:36px;}
+  .wall-card .hof-name{font-size:17px; margin-bottom:6px;}
+  .wall-meta{font-family:var(--mono); font-size:11.5px; color:var(--text-faint); margin-top:8px;}
+  .wall-link{font-size:13px; font-weight:600; margin-top:12px;}
+  .wall-card.upcoming{
+    background:transparent; border-style:dashed; justify-content:center; min-height:230px;
+  }
+  .wall-card.upcoming .plus{
+    width:48px; height:48px; border-radius:50%; border:1.5px dashed var(--text-faint);
+    color:var(--text-faint); font-size:24px; line-height:44px; margin-bottom:16px;
+  }
+  @keyframes rise{ from{opacity:0; transform:translateY(16px);} to{opacity:1; transform:none;} }
+  #view-hof:not([hidden]) .wall-card{
+    animation:rise 0.55s cubic-bezier(.2,.7,.2,1) both;
+    animation-delay:calc(var(--i, 0) * 80ms + 120ms);
+  }
+  @media (prefers-reduced-motion: reduce){
+    #view-hof:not([hidden]) .wall-card{animation:none;}
+  }
+
   /* Stats */
   .stats-row{display:flex; gap:36px; margin:6px 0 4px 0; flex-wrap:wrap;}
   .stat{min-width:90px;}
-  .stat-num{
-    font-family:var(--head); font-weight:700; font-size:40px; color:var(--accent-text); line-height:1;
-  }
+  .stat-num{font-family:var(--head); font-weight:700; font-size:40px; color:var(--accent-text); line-height:1;}
   .stat-label{
     font-family:var(--mono); font-size:11.5px; color:var(--text-faint);
     text-transform:uppercase; letter-spacing:0.04em; margin-top:8px;
@@ -236,8 +278,7 @@
     border:1px dashed var(--border); border-radius:var(--radius);
     background:var(--bg); padding:22px 24px; text-align:left;
   }
-  .empty-state .head{font-weight:600; font-size:14.5px; color:var(--text); margin-bottom:4px;}
-  .empty-state .sub{font-size:13.5px; color:var(--text-soft);}
+  .empty-state .head{font-weight:600; font-size:14.5px; color:var(--text);}
 
   /* Writeup template */
   .template-list{list-style:none; counter-reset:step;}
@@ -255,9 +296,7 @@
   }
 
   /* Contact */
-  .contact-grid{
-    display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px;
-  }
+  .contact-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px;}
   .contact-card{
     border:1px solid var(--border); border-radius:var(--radius); background:var(--surface);
     padding:18px 20px;
@@ -274,13 +313,12 @@
     font-size:13px; color:var(--text-faint);
     display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;
   }
-
   ::selection{background:var(--accent); color:#fff;}
 </style>
 </head>
 <body>
 
-<!-- Icon used by the Hall of Fame cards -->
+<!-- Medal icon, used when a logo is missing -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="icon-award" viewBox="0 0 24 24">
     <circle cx="12" cy="8" r="6"/>
@@ -295,10 +333,9 @@
       <li><a href="#about">About</a></li>
       <li><a href="#writeups">Writeups</a></li>
       <li><a href="#bounty">Bug Bounty</a></li>
-      <li><a href="#halloffame">Hall of Fame</a></li>
+      <li><a href="#recognition">Hall of Fame</a></li>
       <li><a href="#certs">Certifications</a></li>
       <li><a href="#blog">Blog</a></li>
-      <li><a href="#tools">Tools</a></li>
       <li><a href="#contact">Contact</a></li>
     </ul>
     <div style="display:flex; align-items:center; gap:10px;">
@@ -312,195 +349,147 @@
 </header>
 
 <main>
-  <div class="wrap">
 
-    <!-- HERO -->
-    <section class="hero" style="border-top:none;" id="top">
-      <span class="eyebrow">Application Security</span>
-      <h1 class="hero-title">UseshThapaMagar</h1>
-      <p class="hero-lede">I study web application security with a deliberate focus on IDOR and business logic vulnerabilities — currently building independent execution skills through bug bounty hunting and hands-on machines.</p>
-      <div class="hero-actions">
-        <a class="btn primary" href="#writeups">View writeups</a>
-        <a class="btn" href="#contact">Get in touch</a>
-      </div>
-    </section>
+  <!-- ================= HOME ================= -->
+  <div id="view-home">
+    <div class="wrap">
 
-    <!-- ABOUT -->
-    <section id="about">
-      <div class="section-head">
-        <span class="section-label">About</span>
-        <h2 class="section-title">About Me</h2>
-      </div>
-      <div class="card">
-        <div class="about-grid">
-          <div class="avatar">
-            <svg viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><circle cx="50" cy="38" r="17"/><path d="M16 94c0-19 15-32 34-32s34 13 34 32z"/></svg>
-            <!-- To add your photo: save it as profile.jpg (all lowercase) next to index.html. It replaces the placeholder automatically. -->
-            <img src="profile.jpg" alt="Usesh Thapa Magar" onerror="this.remove()">
-          </div>
-          <div class="about-text">
-            <p>I'm Usesh Thapa Magar, a Security Researcher from Nepal.</p>
-            <p>I spend my time on bug bounty hunting and hands-on practice machines to sharpen my skills, and I report what I find responsibly. I have been recognized with 5 Hall of Fame acknowledgements.</p>
-          </div>
+      <!-- HERO -->
+      <section class="hero" id="top">
+        <h1 class="sr-only">Usesh Thapa Magar — Security Researcher</h1>
+        <div class="hero-map" role="img" aria-label="Decorative animated world map showing simulated cyber attack traffic between countries">
+          <canvas id="threatMap" aria-hidden="true"></canvas>
+          <div class="map-caption">Simulated activity · decorative, not live data</div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- WRITEUPS -->
-    <section id="writeups">
-      <div class="section-head">
-        <h2 class="section-title">Writeups</h2>
-        <p class="section-desc">Real methodology and real mistakes — added the moment a box is finished independently, start to finish.</p>
-      </div>
-
-      <div class="card">
-        <div class="empty-state">
-          <div class="head">Coming soon</div>
+      <!-- ABOUT -->
+      <section id="about">
+        <div class="section-head">
+          <span class="section-label">About</span>
+          <h2 class="section-title">About Me</h2>
         </div>
-      </div>
-
-      <div class="card">
-        <p class="soft" style="margin-bottom:14px;">Every writeup here will follow this structure:</p>
-        <ol class="template-list">
-          <li>Target/box name</li>
-          <li>Methodology — recon → enumeration → exploitation → privesc</li>
-          <li>Actual commands used</li>
-          <li>What went wrong, and how it got debugged</li>
-          <li>Screenshots or terminal output of key steps</li>
-          <li>Lessons learned — one line</li>
-        </ol>
-      </div>
-    </section>
-
-    <!-- BOUNTY -->
-    <section id="bounty">
-      <div class="section-head">
-        <span class="section-label">Bug Bounty</span>
-        <h2 class="section-title">Findings</h2>
-      </div>
-      <div class="card">
-        <div class="stats-row">
-          <div class="stat">
-            <div class="stat-num">3</div>
-            <div class="stat-label">Valid findings</div>
+        <div class="card">
+          <div class="about-grid">
+            <div class="avatar">
+              <svg viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><circle cx="50" cy="38" r="17"/><path d="M16 94c0-19 15-32 34-32s34 13 34 32z"/></svg>
+              <!-- To add your photo: save it as profile.jpg (all lowercase) next to index.html. It replaces the placeholder automatically. -->
+              <img src="profile.jpg" alt="Usesh Thapa Magar" onerror="this.remove()">
+            </div>
+            <div class="about-text">
+              <p>I'm Usesh Thapa Magar, a Security Researcher from Nepal.</p>
+              <p>I spend my time on bug bounty hunting and hands-on practice machines to sharpen my skills, and I report what I find responsibly. I have been recognized with 5 Hall of Fame acknowledgements.</p>
+            </div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- HALL OF FAME -->
-    <section id="halloffame">
-      <div class="section-head">
-        <span class="section-label">Recognition</span>
-        <h2 class="section-title">Hall of Fame</h2>
-      </div>
-      <!--
-        To fill in a card: replace "Company name" with the real company.
-        To show the company logo: save it as images/hof-1.png (then hof-2.png ... hof-5.png)
-        in your repo. File names must be lowercase. Until a logo exists, the medal icon shows.
-      -->
-      <div class="hof-grid">
-        <div class="hof-card">
-          <div class="hof-logo">
-            <svg aria-hidden="true"><use href="#icon-award"/></svg>
-            <img src="images/hof-1.png" alt="Company logo" onerror="this.remove()">
+      <!-- WRITEUPS -->
+      <section id="writeups">
+        <div class="section-head">
+          <h2 class="section-title">Writeups</h2>
+          <p class="section-desc">Real methodology and real mistakes — added the moment a box is finished independently, start to finish.</p>
+        </div>
+        <div class="card">
+          <div class="empty-state">
+            <div class="head">Coming soon</div>
           </div>
-          <div class="hof-name">Company name</div>
-          <div class="hof-tag">Hall of Fame</div>
         </div>
-        <div class="hof-card">
-          <div class="hof-logo">
-            <svg aria-hidden="true"><use href="#icon-award"/></svg>
-            <img src="images/hof-2.png" alt="Company logo" onerror="this.remove()">
+        <div class="card">
+          <p class="soft" style="margin-bottom:14px;">Every writeup here will follow this structure:</p>
+          <ol class="template-list">
+            <li>Target/box name</li>
+            <li>Methodology — recon → enumeration → exploitation → privesc</li>
+            <li>Actual commands used</li>
+            <li>What went wrong, and how it got debugged</li>
+            <li>Screenshots or terminal output of key steps</li>
+            <li>Lessons learned — one line</li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- BOUNTY -->
+      <section id="bounty">
+        <div class="section-head">
+          <span class="section-label">Bug Bounty</span>
+          <h2 class="section-title">Findings</h2>
+        </div>
+        <div class="card">
+          <div class="stats-row">
+            <div class="stat">
+              <div class="stat-num">3</div>
+              <div class="stat-label">Valid findings</div>
+            </div>
           </div>
-          <div class="hof-name">Company name</div>
-          <div class="hof-tag">Hall of Fame</div>
         </div>
-        <div class="hof-card">
-          <div class="hof-logo">
-            <svg aria-hidden="true"><use href="#icon-award"/></svg>
-            <img src="images/hof-3.png" alt="Company logo" onerror="this.remove()">
+      </section>
+
+      <!-- HALL OF FAME (preview) -->
+      <section id="recognition">
+        <div class="section-head with-link">
+          <div>
+            <span class="section-label">Recognition</span>
+            <h2 class="section-title">Hall of Fame</h2>
           </div>
-          <div class="hof-name">Company name</div>
-          <div class="hof-tag">Hall of Fame</div>
+          <a class="link-more" href="#hall-of-fame">View all <span>→</span></a>
         </div>
-        <div class="hof-card">
-          <div class="hof-logo">
-            <svg aria-hidden="true"><use href="#icon-award"/></svg>
-            <img src="images/hof-4.png" alt="Company logo" onerror="this.remove()">
+        <div class="hof-grid" id="hofHome"></div>
+      </section>
+
+      <!-- CERTS -->
+      <section id="certs">
+        <div class="section-head">
+          <span class="section-label">Certifications</span>
+          <h2 class="section-title">Certifications & learning path</h2>
+        </div>
+        <div class="card">
+          <div class="empty-state">
+            <div class="head">Coming soon</div>
           </div>
-          <div class="hof-name">Company name</div>
-          <div class="hof-tag">Hall of Fame</div>
         </div>
-        <div class="hof-card">
-          <div class="hof-logo">
-            <svg aria-hidden="true"><use href="#icon-award"/></svg>
-            <img src="images/hof-5.png" alt="Company logo" onerror="this.remove()">
+      </section>
+
+      <!-- BLOG -->
+      <section id="blog">
+        <div class="section-head">
+          <span class="section-label">Notes</span>
+          <h2 class="section-title">Blog</h2>
+          <p class="section-desc">Short, real troubleshooting stories — often more useful than a polished writeup.</p>
+        </div>
+        <div class="card">
+          <div class="empty-state">
+            <div class="head">Coming soon</div>
           </div>
-          <div class="hof-name">Company name</div>
-          <div class="hof-tag">Hall of Fame</div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- CERTS -->
-    <section id="certs">
-      <div class="section-head">
-        <span class="section-label">Certifications</span>
-        <h2 class="section-title">Certifications & learning path</h2>
-      </div>
-      <div class="card">
-        <div class="empty-state">
-          <div class="head">Coming soon</div>
+      <!-- CONTACT -->
+      <section id="contact">
+        <div class="section-head">
+          <span class="section-label">Contact</span>
+          <h2 class="section-title">Get in touch</h2>
         </div>
-      </div>
-    </section>
+        <div class="contact-grid">
+          <div class="contact-card">
+            <div class="label">Email</div>
+            <a href="mailto:YOUR-EMAIL@example.com">YOUR-EMAIL@example.com</a>
+          </div>
+        </div>
+      </section>
 
-    <!-- BLOG -->
-    <section id="blog">
-      <div class="section-head">
-        <span class="section-label">Notes</span>
-        <h2 class="section-title">Blog</h2>
-        <p class="section-desc">Short, real troubleshooting stories — often more useful than a polished writeup.</p>
-      </div>
-      <div class="card">
-        <div class="empty-state">
-          <div class="head">Coming soon</div>
-        </div>
-      </div>
-    </section>
+    </div>
+  </div>
 
-    <!-- TOOLS -->
-    <section id="tools">
-      <div class="section-head">
-        <span class="section-label">Tools</span>
-        <h2 class="section-title">Scripts & utilities</h2>
+  <!-- ================= HALL OF FAME PAGE ================= -->
+  <div id="view-hof" hidden>
+    <div class="wrap">
+      <div class="hof-page">
+        <a class="back-link" href="#recognition"><span>←</span> Back to portfolio</a>
+        <h1 id="hofTitle" tabindex="-1">Hall of Fame</h1>
+        <p class="lede">Companies that have recognized my reports for responsibly disclosed vulnerabilities.</p>
+        <div class="hof-wall" id="hofWall"></div>
       </div>
-      <div class="card">
-        <div class="empty-state">
-          <div class="head">Coming soon</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- CONTACT -->
-    <section id="contact">
-      <div class="section-head">
-        <span class="section-label">Contact</span>
-        <h2 class="section-title">Get in touch</h2>
-      </div>
-      <div class="contact-grid">
-        <div class="contact-card">
-          <div class="label">LinkedIn</div>
-          <a href="https://linkedin.com/in/YOUR-USERNAME" target="_blank" rel="noopener">linkedin.com/in/YOUR-USERNAME</a>
-        </div>
-        <div class="contact-card">
-          <div class="label">Email</div>
-          <a href="mailto:YOUR-EMAIL@example.com">YOUR-EMAIL@example.com</a>
-        </div>
-      </div>
-    </section>
-
+    </div>
   </div>
 
   <footer class="wrap">
@@ -509,51 +498,303 @@
   </footer>
 </main>
 
+<!-- Company logos (built in). To add a new one, see the list below. -->
 <script>
-  document.getElementById('year').textContent = new Date().getFullYear();
+  const LOGOS = {
+    logo1:   "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFIAAABSCAQAAABtJUsQAAACcUlEQVR42u3azWsTQRjH8W+2WmPSSutLtFSlaMWD0ouaIoitiBQLnqoe1JugPYkgXvXv0LuIJ08eRETbQrX0YKUiHtRKMTEVbY1JGrN5GQ+2gmm2yU42k1Se33MLPOTDZGd2ZghIJBKJRCJZS/EZ+h6LVtoIAIsskEA1FtLHLvo4wQFCS8gY0zxjhGij/FKd3OIdWVRR2Uxzk1D9gRaDTJJfAVyuHGP0G3vgSmYdw3x1BC5XhItY9ZuQV4mXJSoU37hQL+QAsYqICsUsx+pB7GC8YqJC8YTN5pE3VpkupSrLsGniDqZcERWKcdNjeZaMa2SK06utZd7nOM2uewL0mUQGOKjV18MGc8h2dmquCEFzyC62a/UF2WgOeZhNWn3KefvmNdLPSc3OFGlTyB6OanZGSJlBWlxiq2bvFLaZZTxM1PUy/qeSnDJDDPJAk6gYpc3MDvI6vzSJGS6bGcczzGmP4yMz4zjAjDbxA0dqD2ziHJ+0iXMM1Z64hdt81yZ+ZKia82KAfraVfb8M8rTEqbqysnlMb3UjtIf3THCN/SV3hxYdnOdhhSfClbXIC67QXunp2Pnt4SfMIb4wyQRviRAnSxMthNhHmF72Ou8Al7YMCX6S/+ezAkmivGaEl8xXfxfUzXM6/35dliRpclj4acFf9jkq8Ib7jBIjVwRPkyDj1YTo5rP2dLC5y24TK58+ssAdWs28QfSRr7wexVqcFu8x2+jIH4x5f4fodeLEGh+ZK1p0GvSZRJCCFKQgBSlIQQpSkIIU5P+IdL4LyjOP393/dwCLBQpeI53vdJrpYr1rpA+bGe+PYhKJRCKRSNZSfgOiZG7XxWPx3AAAAABJRU5ErkJggg==",
+    lovable: "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwMDAgQDAwMEBAQFBgoGBgUFBgwICQcKDgwPDg4MDQ0PERYTDxAVEQ0NExoTFRcYGRkZDxIbHRsYHRYYGRj/2wBDAQQEBAYFBgsGBgsYEA0QGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBj/wAARCABSAFIDASIAAhEBAxEB/8QAHAABAAIDAQEBAAAAAAAAAAAAAAUHAwYIBAEC/8QANRAAAgECAwYDBQcFAAAAAAAAAAIDBAUBBxIGIjI0crETQpIUYmOCswgRFyNSU3MzQ1Siwv/EABwBAQABBQEBAAAAAAAAAAAAAAAHAgMEBQYIAf/EAC0RAAICAQIEBAUFAQAAAAAAAAABAgMEBREGITFhEkGRsRQiUXGhEzJSgfDx/9oADAMBAAIRAxEAPwDugAGOXgAa1fdv9jtnKn2W8X2mgqP8ZdUsi/KvCW7boVR8dkkl3exeoxrcif6dMHJ/RJt+iNlBqVqzM2Iu0ywU19jjkbhWpjaHV6t021d4ox8qnIj4qZqS7NP2KsjEvxpeG+Di+6a9wAC+Y4AABGTczJ1Y9wJuZk6se4AJMAAFS535i1WyVjp7LZJ8IbrcMGZp14qeLh1L7zcK/Mc3UKs8rSyMzPjjqZmbUzMWHnnhJUZu1mrhjp4EXp06v+ivaX8tiPOM67ZNb/tR6E4O02nE0muVa+exKUn5vfmvRcvz1bNip1XQWrlVttVUN4h2auU7SUVTj4dO0jf0ZPKvSxU1PMuk91HVNBcqeeJtLJOjYN8xHumahdp2XG+vya37rzX++581nTq8+idFq6p7dn5M6+AB6FPPgAABGTczJ1Y9wJuZk6se4AJMAAHNecdP4madwf4cP0ysJKdo2LZzW0filcEb9uL6amgz06sbTWOF/jsSuxLm4p/gnbhjV61hU1yfSKXoiHSZozKte0el1beXePstKeV6diIc3gq+FnKJ1sZ1Wc9zeJM8cwY95btRtp8rUcZuew32hae4XKK1bZ0kNE8raY7lTYssP3/EXy9XCUY1KzGNLbqfhOl0jS9VjNOc5Nd3v7mkzuGNDyKXXKqMX9YrwtenX7PdHeC7yboK6yWvdRdss4aWslaSe3Sex6m80enVH/ru/KWKdRZXKuThLqiAM3GeLfOhvfwtrf69/wC1zIybmZOrHuBNzMnVj3BQYxJgAA5pzfm8PNq4fxw/TU0lKrUWBnDb5Zsy66dVZtUcPl+GVjLT1MbN+XJ6SbtGqquwKVL+MfZFFHEFuJNwi+SJDxFYwtpI9fHX+1J6T9L4/wC1L6S7boOPN7tI6CnjiyK23PVpUyQQ6m3VMMFPUzNpWCRm/jYsrYnLG+XqeOeupZLfb+Jppl0sy+6pgZWJg6fW52NJIou4xyb/AJY8yxMlrbJQ7E1VZIulauq1R+8qrp1erUWQYaKjprfboaGji8OngVY41XyqZiJc3I+Ivnclsm/+fg1FlkrZOyXVkZNzMnVj3Am5mTqx7gxSgkwAABp90AAaU/SNKfpUAAAAAAAAjJuZk6se4E3MydWPcAEmAAAAAAAAAAAAAACMm5mTqx7gAA//2Q==",
+    nfl:     "data:image/jpeg;base64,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",
+    logo4:   "data:image/png;base64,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"
+  };
+</script>
 
-  // ---------- Theme toggle ----------
+<script>
+  /* =====================================================================
+     HALL OF FAME LIST — edit here.
+     To add one, copy a line and fill it in:
+       name     the company name
+       logo     "images/company.png" (a file in your images folder) or leave out
+       year     optional, e.g. "2026"
+       platform optional, e.g. "HackerOne"
+       link     optional, link to the acknowledgement page
+     The home page and the Hall of Fame page both read this list.
+     ===================================================================== */
+  const HALL_OF_FAME = [
+    { name: "",        logo: LOGOS.logo1 },
+    { name: "Lovable", logo: LOGOS.lovable },
+    { name: "NFL",     logo: LOGOS.nfl },
+    { name: "",        logo: LOGOS.logo4 }
+  ];
+</script>
+
+<script>
+(function(){
+  'use strict';
   const root = document.documentElement;
-  const themeBtn = document.getElementById('themeToggle');
-  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // Start from system preference (no cross-session storage used)
-  if (prefersDark) root.setAttribute('data-theme', 'dark');
+  document.getElementById('year').textContent = new Date().getFullYear();
 
-  function applyTheme(){
-    const isDark = root.getAttribute('data-theme') === 'dark';
-    root.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  /* ---------- animated transitions (falls back to an instant change) ---------- */
+  function transition(cls, update){
+    if (reduceMotion || !document.startViewTransition) { update(); return; }
+    root.classList.add(cls);
+    const t = document.startViewTransition(update);
+    t.finished.finally(() => root.classList.remove(cls));
   }
 
+  /* ---------- theme toggle ---------- */
+  const themeBtn = document.getElementById('themeToggle');
   themeBtn.addEventListener('click', () => {
-    const rect = themeBtn.getBoundingClientRect();
-    const x = ((rect.left + rect.width / 2) / window.innerWidth) * 100;
-    const y = ((rect.top + rect.height / 2) / window.innerHeight) * 100;
-    root.style.setProperty('--reveal-x', x + '%');
-    root.style.setProperty('--reveal-y', y + '%');
-
-    if (reduceMotion || !document.startViewTransition) {
-      applyTheme();
-      return;
-    }
-    root.classList.add('animate-theme');
-    const transition = document.startViewTransition(() => applyTheme());
-    transition.finished.finally(() => root.classList.remove('animate-theme'));
-  });
-
-  const toggle = document.getElementById('navToggle');
-  const navlinks = document.getElementById('navlinks');
-  toggle.addEventListener('click', () => {
-    const isOpen = navlinks.classList.toggle('open');
-    toggle.setAttribute('aria-expanded', isOpen);
-  });
-  navlinks.querySelectorAll('a').forEach(a => {
-    a.addEventListener('click', () => {
-      navlinks.classList.remove('open');
-      toggle.setAttribute('aria-expanded', 'false');
+    const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    const r = themeBtn.getBoundingClientRect();
+    root.style.setProperty('--reveal-x', ((r.left + r.width / 2) / window.innerWidth * 100) + '%');
+    root.style.setProperty('--reveal-y', ((r.top + r.height / 2) / window.innerHeight * 100) + '%');
+    transition('vt-theme', () => {
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('theme', next); } catch (e) {}
     });
   });
+
+  /* ---------- mobile menu ---------- */
+  const navToggle = document.getElementById('navToggle');
+  const navlinks = document.getElementById('navlinks');
+  navToggle.addEventListener('click', () => {
+    const open = navlinks.classList.toggle('open');
+    navToggle.setAttribute('aria-expanded', open);
+  });
+  navlinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+    navlinks.classList.remove('open');
+    navToggle.setAttribute('aria-expanded', 'false');
+  }));
+
+  /* ---------- Hall of Fame cards ---------- */
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const logoHTML = e =>
+    '<svg aria-hidden="true"><use href="#icon-award"/></svg>' +
+    (e.logo ? '<img src="' + esc(e.logo) + '" alt="' + esc(e.name || 'Company') + ' logo" onerror="this.remove()">' : '');
+
+  document.getElementById('hofHome').innerHTML = HALL_OF_FAME.map(e =>
+    '<a class="hof-card" href="#hall-of-fame">' +
+      '<div class="hof-logo">' + logoHTML(e) + '</div>' +
+      (e.name ? '<div class="hof-name">' + esc(e.name) + '</div>' : '') +
+      '<div class="hof-tag">Hall of Fame</div>' +
+    '</a>'
+  ).join('');
+
+  document.getElementById('hofWall').innerHTML = HALL_OF_FAME.map((e, i) => {
+    const meta = [e.year, e.platform].filter(Boolean).join(' · ');
+    return '<article class="wall-card" style="--i:' + i + '">' +
+      '<div class="hof-logo">' + logoHTML(e) + '</div>' +
+      (e.name ? '<div class="hof-name">' + esc(e.name) + '</div>' : '') +
+      '<div class="hof-tag">Hall of Fame</div>' +
+      (meta ? '<div class="wall-meta">' + esc(meta) + '</div>' : '') +
+      (e.link ? '<a class="wall-link" href="' + esc(e.link) + '" target="_blank" rel="noopener">View acknowledgement →</a>' : '') +
+    '</article>';
+  }).join('') +
+    '<div class="wall-card upcoming" style="--i:' + HALL_OF_FAME.length + '">' +
+      '<div class="plus" aria-hidden="true">+</div>' +
+      '<div class="hof-name">Next one goes here</div>' +
+      '<div class="hof-tag">Coming soon</div>' +
+    '</div>';
+
+  /* ---------- switching between the home page and the Hall of Fame page ---------- */
+  const viewHome = document.getElementById('view-home');
+  const viewHof = document.getElementById('view-hof');
+  const hofTitle = document.getElementById('hofTitle');
+  const homeTitle = document.title;
+  const routeOf = () => location.hash === '#hall-of-fame' ? 'hof' : 'home';
+  let current = routeOf();
+
+  function applyRoute(route){
+    viewHome.hidden = route !== 'home';
+    viewHof.hidden = route !== 'hof';
+    if (route === 'hof') {
+      document.title = 'Hall of Fame — Usesh Thapa Magar';
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      hofTitle.focus({ preventScroll: true });
+    } else {
+      document.title = homeTitle;
+      const target = location.hash.length > 1 ? document.getElementById(location.hash.slice(1)) : null;
+      if (target) target.scrollIntoView({ behavior: 'instant', block: 'start' });
+      else window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+  }
+  if (current === 'hof') applyRoute('hof');
+
+  window.addEventListener('hashchange', () => {
+    const route = routeOf();
+    if (route === current) return;      // same page: the browser scrolls to the section itself
+    current = route;
+    transition(route === 'hof' ? 'vt-forward' : 'vt-back', () => applyRoute(route));
+  });
+
+  /* ---------- hero: simulated attack map ---------- */
+  const canvas = document.getElementById('threatMap');
+  const COLS = 180, ROWS = 71, TAU = Math.PI * 2;
+  const bin = atob('AAAAAAAAHwAf/AAAAAAAAAAAAAAAAAAAAAAAAx37///+AAAAAEoABAAAAAAAAAAAAAIe8P///wAA8AAAAAA8AAAAAAAAAAAwAjw////4AAIAAAAAAHAAAAAAAAAAAKgvwAf//wAAAAADAAP/wAHIAAAAAADoj38AP/+gAAAAAEAH///MAAAAgBgAAfw3/gD/+gAAAAAEHe///+/9gBAP/6/nbcrwD/+AAAH/Ah7H////////4H//////g8H/gAAAf/6//f////////Mf/////9H4D4AeAA+ev///////////AP/////4A0B4AAAD5/////////////Af3////gHgA4AAAD5///////////LwAHgH///gHkAAAACG4/////////+AIAABAC///4D+AAAAGAx/////////4A4AAAABf///n/gAAAOCB/////////4A4AAAAAf///3/wAAAbH//////////9AgAAAAAP/////wAAAD///////////9AAAAAAAB////8YAAAB///////////8AAAAAAAD////8EAAAB///vv//////5AAAAAAAD////2AAAAB/f5fP//////wAAAAAAAD////gAAAAfxnwPP//////jAAAAAAAD///+AAAAAPCb3/n/////+AAAAAAAAD///8AAAAAfAJf/H////+ECAAAAAAAB///8AAAAAGDRf/n/////mMAAAAAAAA///8AAAAAH+Ai///////E8AAAAAAAAf//wAAAAAP/AA///////BgAAAAAAAAP//gAAAAAf/73///////gAAAAAAAAAD/AQAAAAAf//9/f/////gAAAAAAAAAF+AQAAAAB///+/n/////AAAAAAAAAAC+AAAAAAB///+fwH///+AAAAAAAAAAAeAwAAAAD////f/D///8gAAAAAAAAAAeGEAAAAD////v+B/j/AAAAAAAAAAAAPMAwAAAD////n+AfB+gAAAAAAAAAAAD8AAAAAD////34AeBfAgAAAAAAAAAAAPAAAAAH////3gAcAfAgAAAAAAAAAAADAAAAAD////6AAcAfggAAAAAAAAAAABBwAAAD////8wAMATAIAAAAAAAAAAAAr/AAAB/////gAIASAAAAAAAAAAAAAAH/gAAA/////gACAAAIAAAAAAAAAAAAH/8AAAYH///AAAAsGAAAAAAAAAAAAAH/+AAAAB//+AAAAUOAAAAAAAAAAAAAP/+AAAAB//8AAAAc+gAAAAAAAAAAAAP//gAAAD//4AAAAMeBgAAAAAAAAAAAP//8AAAB//wAAAAGdCuAAAAAAAAAAAf///AAAA//wAAAACAAHgAAAAAAAAAAP///gAAA//wAAAAB4AHwgAAAAAAAAAH///AAAA//wAAAAACIDQIAAAAAAAAAH//+AAAAf/wAAAAAAAAAAAAAAAAAAAD//+AAAA//wgAAAAABxAAAAAAAAAAAD//8AAAA//wgAAAAAHxgBAAAAAAAAAA//8AAAA//jgAAAAAf/gAAAAAAAAAAAf/8AAAA//DgAAAAAf/gAAAAAAAAAAAf/8AAAAf/DAAAAAD//4CAAAAAAAAAAf/wAAAAf/DAAAAAH//4AAAAAAAAAAAf/AAAAAf+DAAAAAH//8AAAAAAAAAAAf/AAAAAP8AAAAAAH//+AAAAAAAAAAA/+AAAAAP8AAAAAAH//+AAAAAAAAAAA/8AAAAAH4AAAAAAD//+AAAAAAAAAAA/8AAAAAHwAAAAAADwf8AAAAAAAAAAA/gAAAAAAAAAAAAACAP4AAAAAAAAAAB/wAAAAAAAAAAAAAAAD4AEAAAAAAAAB+AAAAAAAAAAAAAAAAAAAGAAAAAAAAB6AAAAAAAAAAAAAAAAAwAMAAAAAAAAA8AAAAAAAAAAAAAAAAAQAYAAAAAAAAB4AAAAAAAAAAAAAAAAAAAwAAAAAAAAB4AAAAAAAAAAAAAAAAAAAAAAAAAAAADwAAAAAAAAAACAAAAAAAAAAAAAAAAABgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=');
+  const isLand = (r, c) => { const i = r * COLS + c; return (bin.charCodeAt(i >> 3) >> (7 - (i & 7))) & 1; };
+  const CITIES = [
+    {lon:-74.0,lat:40.7},{lon:-118.2,lat:34.0},{lon:-79.4,lat:43.7},{lon:-99.1,lat:19.4},
+    {lon:-46.6,lat:-23.5},{lon:-58.4,lat:-34.6},{lon:-0.1,lat:51.5},{lon:8.7,lat:50.1},
+    {lon:37.6,lat:55.8},{lon:3.4,lat:6.5},{lon:28.0,lat:-26.2},{lon:31.2,lat:30.0},
+    {lon:55.3,lat:25.2},{lon:72.9,lat:19.1},{lon:85.3,lat:27.7},{lon:103.8,lat:1.35},
+    {lon:116.4,lat:39.9},{lon:127.0,lat:37.6},{lon:139.7,lat:35.7},{lon:151.2,lat:-33.9}
+  ];
+  const ctx = canvas.getContext('2d');
+  const land = document.createElement('canvas');
+  const lctx = land.getContext('2d');
+  let W = 0, H = 0, cell = 0, dpr = 1, colors = {};
+  let attacks = [], running = false, raf = 0, nextSpawn = 0, inView = false;
+
+  function readColors(){
+    const cs = getComputedStyle(root);
+    colors = {
+      dot: cs.getPropertyValue('--map-dot').trim(),
+      arc: cs.getPropertyValue('--map-arc').trim(),
+      hit: cs.getPropertyValue('--map-hit').trim()
+    };
+  }
+  const xy = c => ({ x: (c.lon + 180) / 360 * W, y: (84 - c.lat) / 2 * cell });
+
+  function drawLand(){
+    lctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    lctx.clearRect(0, 0, W, H);
+    lctx.fillStyle = colors.dot;
+    const rad = cell * 0.34;
+    lctx.beginPath();
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+      if (!isLand(r, c)) continue;
+      const x = (c + 0.5) * cell, y = (r + 0.5) * cell;
+      lctx.moveTo(x + rad, y);
+      lctx.arc(x, y, rad, 0, TAU);
+    }
+    lctx.fill();
+  }
+
+  function resize(){
+    const w = canvas.parentElement.clientWidth;
+    if (!w) return;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = w; cell = W / COLS; H = Math.round(cell * ROWS);
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    canvas.style.height = H + 'px';
+    land.width = canvas.width; land.height = canvas.height;
+    attacks = [];
+    drawLand();
+    if (reduceMotion) drawStatic(); else paintFrame(performance.now());
+  }
+
+  const pt = (a, t) => { const u = 1 - t; return {
+    x: u*u*a.p0.x + 2*u*t*a.c.x + t*t*a.p1.x,
+    y: u*u*a.p0.y + 2*u*t*a.c.y + t*t*a.p1.y }; };
+
+  function makeAttack(now, a, b){
+    const p0 = xy(a), p1 = xy(b);
+    const d = Math.hypot(p1.x - p0.x, p1.y - p0.y);
+    return { p0, p1, c: { x: (p0.x + p1.x) / 2, y: (p0.y + p1.y) / 2 - d * 0.32 },
+             t0: now, dur: 1100 + d / W * 1800 + Math.random() * 400,
+             color: Math.random() < 0.7 ? colors.arc : colors.hit };
+  }
+  function spawn(now){
+    if (attacks.length > 11) return;
+    let a, b, tries = 0;
+    do {
+      a = CITIES[(Math.random() * CITIES.length) | 0];
+      b = CITIES[(Math.random() * CITIES.length) | 0];
+      tries++;
+    } while ((a === b || Math.hypot(xy(a).x - xy(b).x, xy(a).y - xy(b).y) < W * 0.14) && tries < 14);
+    if (a !== b) attacks.push(makeAttack(now, a, b));
+  }
+
+  function drawAttack(a, now){
+    const el = now - a.t0;
+    const life = Math.max(a.dur * 1.25, a.dur + 800);
+    if (el > life) return false;
+    const hp = Math.min(1, el / a.dur);
+    const tp = Math.min(1, Math.max(0, (el - a.dur * 0.25) / a.dur));
+    if (hp - tp > 0.002) {
+      const N = 22;
+      ctx.lineWidth = 1.5; ctx.lineCap = 'round'; ctx.strokeStyle = a.color;
+      let prev = pt(a, tp);
+      for (let i = 1; i <= N; i++) {
+        const cur = pt(a, tp + (hp - tp) * i / N);
+        ctx.globalAlpha = 0.9 * i / N;
+        ctx.beginPath(); ctx.moveTo(prev.x, prev.y); ctx.lineTo(cur.x, cur.y); ctx.stroke();
+        prev = cur;
+      }
+      if (hp < 1) {
+        const h = pt(a, hp);
+        ctx.globalAlpha = 1; ctx.fillStyle = a.color;
+        ctx.beginPath(); ctx.arc(h.x, h.y, 2.2, 0, TAU); ctx.fill();
+      }
+    }
+    if (el < 600) {
+      const k = el / 600;
+      ctx.globalAlpha = (1 - k) * 0.8; ctx.strokeStyle = a.color; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.arc(a.p0.x, a.p0.y, 2 + k * 9, 0, TAU); ctx.stroke();
+    }
+    if (el >= a.dur) {
+      const k = (el - a.dur) / 800;
+      if (k < 1) {
+        ctx.globalAlpha = (1 - k) * 0.9; ctx.strokeStyle = colors.hit; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(a.p1.x, a.p1.y, 2 + k * 16, 0, TAU); ctx.stroke();
+        ctx.globalAlpha = 1 - k * 0.6; ctx.fillStyle = colors.hit;
+        ctx.beginPath(); ctx.arc(a.p1.x, a.p1.y, 2.4, 0, TAU); ctx.fill();
+      }
+    }
+    ctx.globalAlpha = 1;
+    return true;
+  }
+
+  function paintFrame(now){
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    ctx.drawImage(land, 0, 0, W, H);
+    attacks = attacks.filter(a => drawAttack(a, now));
+  }
+  function frame(now){
+    if (!running) return;
+    raf = requestAnimationFrame(frame);
+    if (now >= nextSpawn) { spawn(now); nextSpawn = now + 350 + Math.random() * 500; }
+    paintFrame(now);
+  }
+
+  function drawStatic(){
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    ctx.drawImage(land, 0, 0, W, H);
+    [[0,6],[14,18],[1,15],[9,19],[4,12],[7,16]].forEach(([i, j]) => {
+      const a = makeAttack(0, CITIES[i], CITIES[j]);
+      ctx.strokeStyle = a.color; ctx.lineWidth = 1.3; ctx.globalAlpha = 0.45;
+      ctx.beginPath(); ctx.moveTo(a.p0.x, a.p0.y);
+      ctx.quadraticCurveTo(a.c.x, a.c.y, a.p1.x, a.p1.y); ctx.stroke();
+      ctx.globalAlpha = 1; ctx.fillStyle = colors.hit;
+      ctx.beginPath(); ctx.arc(a.p1.x, a.p1.y, 2.4, 0, TAU); ctx.fill();
+    });
+  }
+
+  function updateRunning(){
+    const should = inView && !document.hidden && !reduceMotion && W > 0;
+    if (should && !running) {
+      running = true;
+      const now = performance.now();
+      for (let i = 0; i < 5; i++) { spawn(now - Math.random() * 900); }
+      raf = requestAnimationFrame(frame);
+    } else if (!should && running) {
+      running = false; cancelAnimationFrame(raf);
+    }
+  }
+
+  readColors();
+  new ResizeObserver(() => { resize(); updateRunning(); }).observe(canvas.parentElement);
+  new IntersectionObserver(es => { inView = es[0].isIntersecting; updateRunning(); }).observe(canvas);
+  document.addEventListener('visibilitychange', updateRunning);
+  new MutationObserver(() => {
+    readColors(); drawLand();
+    if (reduceMotion) drawStatic();
+  }).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+})();
 </script>
 
 </body>
